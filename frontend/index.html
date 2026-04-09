@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医保辅助分析管理系统</title>
+    <meta name="description" content="医保辅助分析管理系统，智能搜索耗材、药品、政策、病例等数据">
+    <style>
+        /* 设计系统变量 - 医疗医保主题 */
+        :root {
+            --primary-color: #1976d2;
+            --primary-light: #42f5da;
+            --primary-dark: #0b96db;
+            --secondary-color: #009688;
+            --accent-color: #ff5722;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --error-color: #f44336;
+            --text-primary: #263238;
+            --text-secondary: #607d8b;
+            --text-light: #ffffff;
+            --background-light: #ffffff;
+            --background-gray: #f5f5f5;
+            --background-dark: #263238;
+            --border-color: #e0e0e0;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+            --box-shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-dark) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--background-light);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow-lg);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--text-light);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="rgba(255,255,255,0.05)"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></svg>');
+            opacity: 0.5;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .search-section {
+            padding: 30px;
+            background: var(--background-gray);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 15px;
+            max-width: 900px;
+            margin: 0 auto;
+            align-items: center;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 16px 24px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+            background: var(--background-light);
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .search-box button {
+            padding: 16px 32px;
+            background: var(--primary-color);
+            color: var(--text-light);
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-box button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .search-box button:active {
+            transform: translateY(0);
+        }
+        
+        .results-section {
+            padding: 30px;
+        }
+        
+        .result-category {
+            margin-bottom: 40px;
+            animation: slideInUp 0.5s ease-in-out;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-category h2 {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--primary-color);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-category h2::before {
+            content: '';
+            width: 8px;
+            height: 24px;
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        .result-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .result-item {
+            background: var(--background-light);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .result-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+        
+        .result-item p {
+            margin: 8px 0;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .result-item strong {
+            color: var(--primary-color);
+            font-weight: 600;
+            min-width: 80px;
+            display: inline-block;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+            font-size: 18px;
+            background: var(--background-gray);
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+        
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary-color);
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .admin-link {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--background-light);
+            color: var(--primary-color);
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 600;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .admin-link:hover {
+            background: var(--primary-color);
+            color: var(--text-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* 可访问性辅助类 */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 28px;
+            }
+            
+            .search-section {
+                padding: 20px;
+            }
+            
+            .search-box {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+            
+            .search-box button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .results-section {
+                padding: 20px;
+            }
+            
+            .result-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-category h2 {
+                font-size: 20px;
+            }
+            
+            .admin-link {
+                top: 10px;
+                right: 10px;
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="admin.html" class="admin-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            <path d="M12 11h4"></path>
+            <path d="M12 16h4"></path>
+            <path d="M8 11h.01"></path>
+            <path d="M8 16h.01"></path>
+        </svg>
+        管理后台
+    </a>
+    
+    <div class="container">
+        <div class="header">
+            <h1>医保辅助分析管理系统</h1>
+            <p>智能搜索耗材、药品、政策、病例等数据</p>
+        </div>
+        
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="输入关键词搜索（如：耗材名称、药品名、政策编号等）..." aria-label="搜索关键词" aria-describedby="searchDescription" />
+                <div id="searchDescription" class="sr-only">输入关键词搜索耗材、药品、政策、病例等数据</div>
+                <button onclick="search()" aria-label="执行搜索" aria-expanded="false">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                    </svg>
+                    搜索
+                </button>
+            </div>
+        </div>
+        
+        <div class="results-section" id="resultsSection">
+            <div class="no-results">请输入关键词进行搜索</div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8089/api';
+        
+        // 回车搜索
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                search();
+            }
+        });
+        
+        async function search() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            if (!keyword) {
+                alert('请输入搜索关键词');
+                return;
+            }
+            
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.innerHTML = '<div class="loading">搜索中</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/search?keyword=${encodeURIComponent(keyword)}`);
+                const data = await response.json();
+                
+                displayResults(data);
+            } catch (error) {
+                console.error('搜索失败:', error);
+                resultsSection.innerHTML = '<div class="no-results">搜索失败，请检查后端服务是否启动</div>';
+            }
+        }
+        
+        function displayResults(data) {
+            const resultsSection = document.getElementById('resultsSection');
+            let html = '';
+            
+            // 耗材
+            if (data.consumables && data.consumables.length > 0) {
+                html += '<div class="result-category"><h2>耗材 (' + data.consumables.length + ')</h2><div class="result-items">';
+                data.consumables.forEach(item => {
+                    html += createResultItem([
+                        ['医保名称', item.medicalInsuranceName],
+                        ['产品名称', item.singleProductName],
+                        ['规格', item.specification],
+                        ['材质', item.material],
+                        ['生产企业', item.consumableEnterprise]
+                    ]);
+                });
+                html += '</div></div>';
+            }
+            
+            // 中医药材
+            if (data.chineseMedicines && data.chineseMedicines.length > 0) {
+                html += '<div class="result-category"><h2>中医药材 (' + data.chineseMedicines.length + ')</h2><div class="result-items">';
+                data.chineseMedicines.forEach(item => {
+                    html += createResultItem([
+                        ['药材名称', item.chineseMedicineName],
+                        ['药材代码', item.chineseMedicineCode],
+                        ['规格', item.specification],
+                        ['生产厂家', item.manufacturer]
+                    ]);
+                });
+                html += '</div></div>';
+            }
+            
+            // 西药药材
+            if (data.westernMedicines && data.westernMedicines.length > 0) {
+                html += '<div class="result-category"><h2>西药药材 (' + data.westernMedicines.length + ')</h2><div class="result-items">';
+                data.westernMedicines.forEach(item => {
+                    html += createResultItem([
+                        ['注册名称', item.registeredName],
+                        ['商品名', item.commercialName],
+                        ['剂型', item.registeredDosageForm],
+                        ['规格', item.registeredSpecification],
+                        ['生产企业', item.productionEnterprise]
+                    ]);
+                });
+                html += '</div></div>';
+            }
+            
+            // 政策
+            if (data.policies && data.policies.length > 0) {
+                html += '<div class="result-category"><h2>政策 (' + data.policies.length + ')</h2><div class="result-items">';
+                data.policies.forEach(item => {
+                    html += createResultItem([
+                        ['政策名称', item.policyName],
+                        ['政策编号', item.policyNumber],
+                        ['项目名称', item.projectName],
+                        ['价格', item.price ? item.price + '元' : '未设置']
+                    ]);
+                });
+                html += '</div></div>';
+            }
+            
+            // 病例
+            if (data.cases && data.cases.length > 0) {
+                html += '<div class="result-category"><h2>病例 (' + data.cases.length + ')</h2><div class="result-items">';
+                data.cases.forEach(item => {
+                    html += createResultItem([
+                        ['病例号', item.caseNumber],
+                        ['患者姓名', item.patientName],
+                        ['诊断结果', item.diagnosisResult],
+                        ['治疗方案', item.treatmentPlan],
+                        ['医疗费用', item.medicalExpenses ? item.medicalExpenses + '元' : '未设置']
+                    ]);
+                });
+                html += '</div></div>';
+            }
+            
+            // 服务
+            if (data.services && data.services.length > 0) {
+                html += '<div class="result-category"><h2>服务 (' + data.services.length + ')</h2><div class="result-items">';
+                data.services.forEach(item => {
+                    html += createResultItem([
+                        ['服务名称', item.serviceName],
+                        ['服务代码', item.serviceCode],
+                        ['服务类别', item.serviceCategory],
+                        ['价格', item.servicePrice ? item.servicePrice + '元' : '未设置']
+                    ]);
+                });
+                html += '</div></div>';
+            }
+            
+            if (!html) {
+                html = '<div class="no-results">未找到相关数据</div>';
+            }
+            
+            resultsSection.innerHTML = html;
+            
+            // 添加动画效果
+            const categories = document.querySelectorAll('.result-category');
+            categories.forEach((category, index) => {
+                setTimeout(() => {
+                    category.style.animationDelay = `${index * 0.1}s`;
+                    category.classList.add('slideInUp');
+                }, index * 100);
+            });
+        }
+        
+        function createResultItem(fields) {
+            let html = '<div class="result-item">';
+            fields.forEach(([label, value]) => {
+                if (value) {
+                    html += `<p><strong>${label}:</strong> ${value}</p>`;
+                }
+            });
+            html += '</div>';
+            return html;
+        }
+    </script>
+</body>
+</html>

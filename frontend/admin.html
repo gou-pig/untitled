@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医保管理系统 - 管理后台</title>
+    <meta name="description" content="医保管理系统后台管理界面，用于管理耗材、药品、政策、病例等数据">
+    <style>
+        /* 设计系统变量 - 医疗医保主题 */
+        :root {
+            --primary-color: #1976d2;
+            --primary-light: #42a5f5;
+            --primary-dark: #0d47a1;
+            --secondary-color: #009688;
+            --accent-color: #ff5722;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --error-color: #f44336;
+            --text-primary: #263238;
+            --text-secondary: #607d8b;
+            --text-light: #ffffff;
+            --background-light: #ffffff;
+            --background-gray: #f5f5f5;
+            --background-dark: #263238;
+            --border-color: #e0e0e0;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+            --box-shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Microsoft YaHei', Arial, sans-serif;
+            background: var(--background-gray);
+            color: var(--text-primary);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--text-light);
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .back-link {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 2px solid var(--text-light);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        .back-link:hover {
+            background: var(--text-light);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 24px auto;
+            padding: 0 24px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: var(--background-light);
+            padding: 16px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: var(--background-gray);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        
+        .tab.active {
+            background: var(--primary-color);
+            color: var(--text-light);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab:hover:not(.active) {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .content {
+            background: var(--background-light);
+            padding: 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .toolbar {
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .toolbar h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--text-light);
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .btn-danger {
+            background: var(--error-color);
+            color: var(--text-light);
+        }
+        
+        .btn-danger:hover {
+            background: #c1121f;
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
+        }
+        
+        /* 可访问性辅助类 */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        .btn-secondary {
+            background: var(--text-secondary);
+            color: var(--text-light);
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--border-radius);
+            box-shadow: inset 0 0 0 1px var(--border-color);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            background: var(--background-gray);
+            font-weight: 600;
+            color: var(--text-primary);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        tr {
+            transition: var(--transition);
+        }
+        
+        tr:hover {
+            background: rgba(67, 97, 238, 0.05);
+        }
+        
+        tr:nth-child(even) {
+            background: var(--background-gray);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        .modal-content {
+            background: var(--background-light);
+            padding: 32px;
+            border-radius: var(--border-radius);
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideInUp 0.3s ease-in-out;
+            box-shadow: var(--box-shadow-lg);
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-header h2 {
+            color: var(--primary-color);
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            padding: 4px;
+            border-radius: 4px;
+        }
+        
+        .close-btn:hover {
+            background: var(--background-gray);
+            color: var(--text-primary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 14px;
+            transition: var(--transition);
+            background: var(--background-light);
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+        
+        .btn-icon {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+        
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary-color);
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 20px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .back-link {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+            
+            .container {
+                margin: 16px auto;
+                padding: 0 16px;
+            }
+            
+            .tabs {
+                padding: 12px;
+                gap: 8px;
+            }
+            
+            .tab {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            th, td {
+                padding: 12px;
+                font-size: 14px;
+            }
+            
+            .modal-content {
+                padding: 24px;
+                width: 95%;
+                max-height: 90vh;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .action-btns {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>医保管理系统 - 管理后台</h1>
+        <a href="index.html" class="back-link">
+            <svg class="btn-icon" viewBox="0 0 24 24">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            返回首页
+        </a>
+    </div>
+    
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('consumable')">耗材管理</button>
+            <button class="tab" onclick="switchTab('chinese-medicine')">中医药材</button>
+            <button class="tab" onclick="switchTab('western-medicine')">西药药材</button>
+            <button class="tab" onclick="switchTab('policy')">政策管理</button>
+            <button class="tab" onclick="switchTab('case')">病例管理</button>
+            <button class="tab" onclick="switchTab('service')">服务管理</button>
+        </div>
+        
+        <div class="content">
+            <div class="toolbar">
+                <h2 id="currentTitle">耗材管理</h2>
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <svg class="btn-icon" viewBox="0 0 24 24">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    添加
+                </button>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr id="tableHeader">
+                            <!-- 动态生成表头 -->
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- 动态生成表格内容 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 添加/编辑模态框 -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">添加</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="editForm">
+                <div id="formFields">
+                    <!-- 动态生成表单字段 -->
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">
+                        <svg class="btn-icon" viewBox="0 0 24 24">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        保存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8089/api/admin';
+        let currentTab = 'consumable';
+        let editingId = null;
+        
+        // 各类型的配置
+        const config = {
+            'consumable': {
+                title: '耗材管理',
+                api: `${API_BASE}/consumable`,
+                fields: [
+                    {name: 'medicalInsuranceName', label: '医保名称', required: true},
+                    {name: 'singleProductName', label: '产品名称'},
+                    {name: 'specification', label: '规格'},
+                    {name: 'model', label: '型号'},
+                    {name: 'material', label: '材质'},
+                    {name: 'consumableEnterprise', label: '生产企业'},
+                    {name: 'registrationNumber', label: '注册证号'},
+                    {name: 'origin', label: '产地'},
+                    {name: 'medicalInsurancePaymentType', label: '医保支付类型'},
+                    {name: 'medicalInsurancePaymentStandard', label: '医保支付标准', type: 'number'},
+                    {name: 'remark', label: '备注', type: 'textarea'}
+                ],
+                displayFields: ['medicalInsuranceName', 'singleProductName', 'specification', 'consumableEnterprise']
+            },
+            'chinese-medicine': {
+                title: '中医药材管理',
+                api: `${API_BASE}/chinese-medicine`,
+                fields: [
+                    {name: 'chineseMedicineName', label: '药材名称', required: true},
+                    {name: 'chineseMedicineCode', label: '药材代码'},
+                    {name: 'specification', label: '规格'},
+                    {name: 'manufacturer', label: '生产厂家'},
+                    {name: 'productionAddress', label: '生产地址'},
+                    {name: 'shelfLife', label: '保质期'},
+                    {name: 'medicalInsurancePaymentType', label: '医保支付类型'},
+                    {name: 'medicalInsurancePaymentStandard', label: '医保支付标准', type: 'number'},
+                    {name: 'remark', label: '备注', type: 'textarea'}
+                ],
+                displayFields: ['chineseMedicineName', 'chineseMedicineCode', 'specification', 'manufacturer']
+            },
+            'western-medicine': {
+                title: '西药药材管理',
+                api: `${API_BASE}/western-medicine`,
+                fields: [
+                    {name: 'registeredName', label: '注册名称', required: true},
+                    {name: 'commercialName', label: '商品名'},
+                    {name: 'registeredDosageForm', label: '剂型'},
+                    {name: 'registeredSpecification', label: '规格'},
+                    {name: 'approvalNumber', label: '批准文号'},
+                    {name: 'productionEnterprise', label: '生产企业'},
+                    {name: 'marketingHolder', label: '上市许可持有人'},
+                    {name: 'medicalInsuranceMedicineName', label: '医保药品名称'},
+                    {name: 'medicalInsurancePaymentStandard', label: '医保支付标准', type: 'number'},
+                    {name: 'remark', label: '备注', type: 'textarea'}
+                ],
+                displayFields: ['registeredName', 'commercialName', 'registeredDosageForm', 'productionEnterprise']
+            },
+            'policy': {
+                title: '政策管理',
+                api: `${API_BASE}/policy`,
+                fields: [
+                    {name: 'policyName', label: '政策名称', required: true},
+                    {name: 'policyNumber', label: '政策编号'},
+                    {name: 'projectName', label: '项目名称'},
+                    {name: 'price', label: '价格', type: 'number'},
+                    {name: 'pricingUnit', label: '计价单位'},
+                    {name: 'releaseDate', label: '发布日期', type: 'date'},
+                    {name: 'effectiveDate', label: '生效日期', type: 'date'},
+                    {name: 'policyContent', label: '政策内容', type: 'textarea'},
+                    {name: 'applicableScope', label: '适用范围', type: 'textarea'},
+                    {name: 'remark', label: '备注', type: 'textarea'}
+                ],
+                displayFields: ['policyName', 'policyNumber', 'projectName', 'price']
+            },
+            'case': {
+                title: '病例管理',
+                api: `${API_BASE}/case`,
+                fields: [
+                    {name: 'caseNumber', label: '病例号', required: true},
+                    {name: 'patientName', label: '患者姓名'},
+                    {name: 'gender', label: '性别'},
+                    {name: 'age', label: '年龄', type: 'number'},
+                    {name: 'diagnosisResult', label: '诊断结果', type: 'textarea'},
+                    {name: 'treatmentPlan', label: '治疗方案', type: 'textarea'},
+                    {name: 'medicinesUsed', label: '使用药品', type: 'textarea'},
+                    {name: 'consumablesUsed', label: '使用耗材', type: 'textarea'},
+                    {name: 'medicalExpenses', label: '医疗费用', type: 'number'},
+                    {name: 'medicalInsuranceReimbursement', label: '医保报销', type: 'number'},
+                    {name: 'remark', label: '备注', type: 'textarea'}
+                ],
+                displayFields: ['caseNumber', 'patientName', 'diagnosisResult', 'medicalExpenses']
+            },
+            'service': {
+                title: '服务管理',
+                api: `${API_BASE}/service`,
+                fields: [
+                    {name: 'serviceName', label: '服务名称', required: true},
+                    {name: 'serviceCode', label: '服务代码'},
+                    {name: 'serviceCategory', label: '服务类别'},
+                    {name: 'servicePrice', label: '价格', type: 'number'},
+                    {name: 'medicalInsurancePaymentType', label: '医保支付类型'},
+                    {name: 'medicalInsurancePaymentStandard', label: '医保支付标准', type: 'number'},
+                    {name: 'remark', label: '备注', type: 'textarea'}
+                ],
+                displayFields: ['serviceName', 'serviceCode', 'serviceCategory', 'servicePrice']
+            }
+        };
+        
+        // 切换标签
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('currentTitle').textContent = config[tab].title;
+            loadData();
+        }
+        
+        // 加载数据
+        async function loadData() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '<tr><td colspan="100%" class="loading">加载中</td></tr>';
+            
+            try {
+                const response = await fetch(config[currentTab].api);
+                const data = await response.json();
+                renderTable(data);
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = '<tr><td colspan="100%" class="no-data">加载数据失败，请检查后端服务是否启动</td></tr>';
+            }
+        }
+        
+        // 渲染表格
+        function renderTable(data) {
+            const cfg = config[currentTab];
+            const thead = document.getElementById('tableHeader');
+            const tbody = document.getElementById('tableBody');
+            
+            // 渲染表头
+            let headerHtml = '';
+            cfg.displayFields.forEach(field => {
+                const fieldConfig = cfg.fields.find(f => f.name === field);
+                headerHtml += `<th>${fieldConfig ? fieldConfig.label : field}</th>`;
+            });
+            headerHtml += '<th>操作</th>';
+            thead.innerHTML = headerHtml;
+            
+            // 渲染表格内容
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${cfg.displayFields.length + 1}" class="no-data">暂无数据</td></tr>`;
+                return;
+            }
+            
+            let bodyHtml = '';
+            data.forEach(item => {
+                bodyHtml += '<tr>';
+                cfg.displayFields.forEach(field => {
+                    bodyHtml += `<td>${item[field] || '-'}</td>`;
+                });
+                bodyHtml += `
+                    <td class="action-btns">
+                        <button class="btn btn-primary btn-small" onclick="editItem(${item.id})"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>编辑</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteItem(${item.id})"><svg class="btn-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>删除</button>
+                    </td>
+                `;
+                bodyHtml += '</tr>';
+            });
+            tbody.innerHTML = bodyHtml;
+        }
+        
+        // 打开添加模态框
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = '添加' + config[currentTab].title.replace('管理', '');
+            renderFormFields();
+            document.getElementById('editModal').classList.add('show');
+        }
+        
+        // 编辑项目
+        async function editItem(id) {
+            editingId = id;
+            document.getElementById('modalTitle').textContent = '编辑';
+            
+            try {
+                const response = await fetch(`${config[currentTab].api}/${id}`);
+                const data = await response.json();
+                renderFormFields(data);
+                document.getElementById('editModal').classList.add('show');
+            } catch (error) {
+                console.error('获取数据失败:', error);
+                alert('获取数据失败');
+            }
+        }
+        
+        // 渲染表单字段
+        function renderFormFields(data = {}) {
+            const cfg = config[currentTab];
+            const formFields = document.getElementById('formFields');
+            let html = '';
+            
+            cfg.fields.forEach(field => {
+                const value = data[field.name] || '';
+                html += `<div class="form-group">`;
+                html += `<label>${field.label}${field.required ? ' *' : ''}</label>`;
+                
+                if (field.type === 'textarea') {
+                    html += `<textarea name="${field.name}" ${field.required ? 'required' : ''}>${value}</textarea>`;
+                } else if (field.type === 'number') {
+                    html += `<input type="number" name="${field.name}" value="${value}" step="0.01" ${field.required ? 'required' : ''}>`;
+                } else if (field.type === 'date') {
+                    html += `<input type="date" name="${field.name}" value="${value}" ${field.required ? 'required' : ''}>`;
+                } else {
+                    html += `<input type="text" name="${field.name}" value="${value}" ${field.required ? 'required' : ''}>`;
+                }
+                
+                html += `</div>`;
+            });
+            
+            formFields.innerHTML = html;
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('show');
+            document.getElementById('editForm').reset();
+        }
+        
+        // 提交表单
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+            
+            try {
+                const url = editingId ? `${config[currentTab].api}` : config[currentTab].api;
+                const method = editingId ? 'PUT' : 'POST';
+                
+                if (editingId) {
+                    data.id = editingId;
+                }
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    alert(editingId ? '更新成功' : '添加成功');
+                    closeModal();
+                    loadData();
+                } else {
+                    alert('操作失败');
+                }
+            } catch (error) {
+                console.error('操作失败:', error);
+                alert('操作失败');
+            }
+        });
+        
+        // 删除项目
+        async function deleteItem(id) {
+            if (!confirm('确定要删除吗？')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${config[currentTab].api}/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    alert('删除成功');
+                    loadData();
+                } else {
+                    alert('删除失败');
+                }
+            } catch (error) {
+                console.error('删除失败:', error);
+                alert('删除失败');
+            }
+        }
+        
+        // 页面加载时初始化
+        window.onload = function() {
+            loadData();
+        };
+    </script>
+</body>
+</html>
