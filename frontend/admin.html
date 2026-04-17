@@ -633,31 +633,34 @@
                 api: `${API_BASE}/western-medicine`,
                 fields: [
                     {name: 'medicineCode', label: '药品代码'},
+                    {name: 'originalMedicineCode', label: '原药品代码'},
+                    {name: 'dataSource', label: '数据来源'},
                     {name: 'registeredName', label: '注册名称', required: true},
-                    {name: 'commercialName', label: '商品名'},
+                    {name: 'commercialName', label: '商品名称'},
                     {name: 'registeredDosageForm', label: '注册剂型'},
                     {name: 'actualDosageForm', label: '实际剂型'},
                     {name: 'registeredSpecification', label: '注册规格'},
                     {name: 'actualSpecification', label: '实际规格'},
-                    {name: 'packagingMaterial', label: '包装材料'},
+                    {name: 'packagingMaterial', label: '包装材质'},
                     {name: 'minimumPackagingQuantity', label: '最小包装数量', type: 'number'},
                     {name: 'minimumPreparationUnit', label: '最小制剂单位'},
                     {name: 'minimumPackagingUnit', label: '最小包装单位'},
                     {name: 'medicineEnterprise', label: '药品企业'},
-                    {name: 'marketingHolder', label: '上市许可持有人'},
+                    {name: 'marketingHolder', label: '上市药品持有人'},
                     {name: 'approvalNumber', label: '批准文号'},
                     {name: 'originalApprovalNumber', label: '原批准文号'},
-                    {name: 'medicineStandardCode', label: '药品标准代码'},
+                    {name: 'medicineStandardCode', label: '药品本位码'},
                     {name: 'repackagingEnterpriseName', label: '分包装企业名称'},
                     {name: 'productionEnterprise', label: '生产企业'},
                     {name: 'marketStatus', label: '市场状态'},
                     {name: 'medicalInsuranceMedicineName', label: '医保药品名称'},
-                    {name: 'category2025', label: '2025年分类'},
+                    {name: 'category2025', label: '二0二五版甲乙类'},
                     {name: 'medicalInsuranceDosageForm', label: '医保剂型'},
                     {name: 'number', label: '编号'},
                     {name: 'remark', label: '备注', type: 'textarea'},
                     {name: 'medicalInsurancePaymentStandard', label: '医保支付标准', type: 'number'},
-                    {name: 'dualChannelManagementMedicine', label: '双通道管理药品'}
+                    {name: 'dualChannelManagementMedicine', label: '双通道管理药品'},
+                    {name: 'isNationalTalkMedicine', label: '是否国谈药'}
                 ],
                 displayFields: ['registeredName', 'commercialName', 'registeredDosageForm', 'productionEnterprise', 'medicalInsuranceMedicineName']
             },
@@ -819,6 +822,7 @@
             } catch (error) {
                 console.error('获取数据失败:', error);
                 alert('获取数据失败');
+                xxxxx    
             }
         }
         
