@@ -1,6 +1,13 @@
 package com.yibao.service;
 
-import com.yibao.entity.*;
+import com.yibao.entity.Case;
+import com.yibao.entity.ChineseMedicine;
+import com.yibao.entity.Consumable;
+import com.yibao.entity.PageResult;
+import com.yibao.entity.Policy;
+import com.yibao.entity.Service;
+import com.yibao.entity.WesternMedicine;
+import com.yibao.repository.*;
 import com.yibao.util.PageUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,11 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
-@Service
+@org.springframework.stereotype.Service
 @Transactional(readOnly = true)
 public class SearchService {
     
