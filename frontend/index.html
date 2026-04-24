@@ -354,7 +354,7 @@
     </style>
 </head>
 <body>
-    <a href="admin.html" class="admin-link">
+    <a id="adminLink" href="javascript:void(0)" onclick="openAdmin()" class="admin-link">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
             <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
@@ -365,6 +365,43 @@
         </svg>
         管理后台
     </a>
+
+    <script>
+        let adminWindow = null;
+
+        function openAdmin() {
+            const isLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
+            
+            if (isLoggedIn) {
+                if (adminWindow && !adminWindow.closed) {
+                    adminWindow.focus();
+                } else if (localStorage.getItem('adminWindowOpened') && !localStorage.getItem('adminWindowClosed')) {
+                    adminWindow = window.open('admin.html', 'AdminWindow');
+                    if (adminWindow) {
+                        adminWindow.focus();
+                    }
+                } else {
+                    localStorage.removeItem('adminWindowClosed');
+                    localStorage.removeItem('loginWindowClosed');
+                    adminWindow = window.open('admin.html', 'AdminWindow');
+                }
+            } else {
+                if (adminWindow && !adminWindow.closed) {
+                    adminWindow.focus();
+                } else if (localStorage.getItem('loginWindowClosed')) {
+                    localStorage.removeItem('loginWindowClosed');
+                    adminWindow = window.open('admin.html', 'AdminWindow');
+                    if (adminWindow) {
+                        adminWindow.focus();
+                    }
+                } else {
+                    localStorage.removeItem('adminWindowClosed');
+                    localStorage.removeItem('loginWindowClosed');
+                    adminWindow = window.open('login.html', 'AdminLogin');
+                }
+            }
+        }
+    </script>
     
     <div class="container">
         <div class="header">

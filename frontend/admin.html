@@ -78,6 +78,46 @@
             transform: translateY(-2px);
             box-shadow: var(--box-shadow);
         }
+
+        .logout-btn {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 2px solid var(--text-light);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: var(--text-light);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .user-info {
+            color: var(--text-light);
+            font-size: 14px;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
         
         .container {
             max-width: 1400px;
@@ -487,13 +527,80 @@
 <body>
     <div class="header">
         <h1>医保管理系统 - 管理后台</h1>
-        <a href="index.html" class="back-link">
-            <svg class="btn-icon" viewBox="0 0 24 24">
-                <path d="M19 12H5M12 19l-7-7 7-7"/>
-            </svg>
-            返回首页
-        </a>
+        <div class="header-right">
+            <div class="user-info" id="userInfo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span id="usernameDisplay">管理员</span>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <svg class="btn-icon" viewBox="0 0 24 24">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                退出登录
+            </button>
+            <button class="logout-btn" onclick="goBackHome()">
+                <svg class="btn-icon" viewBox="0 0 24 24">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                返回首页
+            </button>
+        </div>
     </div>
+
+    <div id="authOverlay" class="auth-overlay" style="display: none;">
+        <div class="auth-modal">
+            <h2>请先登录</h2>
+            <p>您需要登录后才能访问管理后台</p>
+            <a href="login.html" class="btn btn-primary">去登录</a>
+        </div>
+    </div>
+
+    <style>
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .auth-modal {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .auth-modal h2 {
+            color: #1976d2;
+            margin-bottom: 12px;
+            font-size: 24px;
+        }
+
+        .auth-modal p {
+            color: #607d8b;
+            margin-bottom: 24px;
+            font-size: 16px;
+        }
+
+        .auth-modal .btn {
+            display: inline-block;
+            text-decoration: none;
+        }
+    </style>
     
     <div class="container">
         <div class="tabs">
@@ -561,6 +668,87 @@
         const API_BASE = 'http://localhost:8089/api/admin';
         let currentTab = 'consumable';
         let editingId = null;
+
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
+            const authOverlay = document.getElementById('authOverlay');
+            const userInfo = document.getElementById('userInfo');
+            const usernameDisplay = document.getElementById('usernameDisplay');
+
+            if (!isLoggedIn) {
+                authOverlay.style.display = 'flex';
+                document.querySelector('.container').style.display = 'none';
+                return false;
+            }
+
+            // 检查会话是否过期（24小时过期）
+            const loginTime = localStorage.getItem('loginTime');
+            if (loginTime) {
+                const loginDate = new Date(loginTime);
+                const now = new Date();
+                const hoursDiff = (now - loginDate) / (1000 * 60 * 60);
+                if (hoursDiff > 24) {
+                    logout();
+                    return false;
+                }
+            }
+
+            // 更新最后活动时间
+            localStorage.setItem('lastActivity', new Date().toISOString());
+
+            authOverlay.style.display = 'none';
+            document.querySelector('.container').style.display = 'block';
+
+            const storedUsername = localStorage.getItem('adminUsername');
+            if (storedUsername) {
+                usernameDisplay.textContent = storedUsername;
+            }
+
+            return true;
+        }
+
+        function logout() {
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminUsername');
+            localStorage.removeItem('loginTime');
+            localStorage.removeItem('lastActivity');
+            window.location.href = 'login.html';
+        }
+
+        // 定期更新活动时间，保持会话活跃
+        setInterval(() => {
+            if (localStorage.getItem('adminLoggedIn') === 'true') {
+                localStorage.setItem('lastActivity', new Date().toISOString());
+            }
+        }, 60000); // 每分钟更新一次
+
+        // 定期检查登录状态
+        setInterval(() => {
+            if (localStorage.getItem('adminLoggedIn') === 'true') {
+                checkAuth();
+            }
+        }, 300000); // 每5分钟检查一次
+
+        // 返回首页
+        function goBackHome() {
+            localStorage.setItem('adminWindowClosed', 'true');
+            if (window.opener && !window.opener.closed) {
+                window.opener.location.href = 'index.html';
+                window.close();
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        // 标记这是管理后台窗口
+        localStorage.setItem('adminWindowOpened', 'true');
+
+        window.onload = function() {
+            if (!checkAuth()) {
+                return;
+            }
+            loadData();
+        };
         
         // 各类型的配置
         const config = {
@@ -920,11 +1108,6 @@
                 alert('删除失败');
             }
         }
-        
-        // 页面加载时初始化
-        window.onload = function() {
-            loadData();
-        };
     </script>
 </body>
 </html>
