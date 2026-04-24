@@ -413,12 +413,12 @@
             display: flex;
             gap: 8px;
         }
-        
+
         .btn-small {
             padding: 8px 16px;
             font-size: 13px;
         }
-        
+
         .btn-icon {
             width: 16px;
             height: 16px;
@@ -427,6 +427,152 @@
             stroke-linecap: round;
             stroke-linejoin: round;
             fill: none;
+        }
+
+        /* 分页组件样式 */
+        .pagination-container {
+            margin-top: 24px;
+            padding: 20px;
+            background: var(--background-light);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .pagination-info {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-btn {
+            min-width: 40px;
+            height: 40px;
+            padding: 0 12px;
+            border: 2px solid var(--border-color);
+            background: var(--background-light);
+            color: var(--text-primary);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .pagination-btn:hover:not(:disabled):not(.active) {
+            background: var(--primary-color);
+            color: var(--text-light);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
+        }
+
+        .pagination-btn.active {
+            background: var(--primary-color);
+            color: var(--text-light);
+            border-color: var(--primary-color);
+            box-shadow: var(--box-shadow);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .page-numbers {
+            display: flex;
+            gap: 4px;
+        }
+
+        .page-number {
+            min-width: 40px;
+            height: 40px;
+            border: 2px solid var(--border-color);
+            background: var(--background-light);
+            color: var(--text-primary);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-number:hover:not(.active):not(:disabled) {
+            background: var(--primary-light);
+            color: var(--text-light);
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .page-number.active {
+            background: var(--primary-color);
+            color: var(--text-light);
+            border-color: var(--primary-color);
+            box-shadow: var(--box-shadow);
+        }
+
+        .page-jump {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .page-jump input {
+            width: 60px;
+            height: 40px;
+            padding: 0 8px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .page-jump input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+        }
+
+        .page-jump button {
+            height: 40px;
+            padding: 0 16px;
+            background: var(--secondary-color);
+            color: var(--text-light);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .page-jump button:hover {
+            background: #00796b;
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
         }
         
         .no-data {
@@ -520,6 +666,20 @@
             
             .action-btns {
                 justify-content: center;
+            }
+
+            .pagination-container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .pagination-controls {
+                justify-content: center;
+            }
+
+            .pagination-info {
+                width: 100%;
+                text-align: center;
             }
         }
     </style>
@@ -635,6 +795,36 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- 分页组件 -->
+            <div class="pagination-container" id="paginationContainer">
+                <div class="pagination-info" id="paginationInfo">
+                    显示 1-10 条，共 0 条记录
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="prevBtn" onclick="changePage('prev')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        上一页
+                    </button>
+                    <div class="page-numbers" id="pageNumbers">
+                        <!-- 动态生成页码 -->
+                    </div>
+                    <button class="pagination-btn" id="nextBtn" onclick="changePage('next')">
+                        下一页
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                    <div class="page-jump">
+                        跳至
+                        <input type="number" id="jumpPageInput" min="1" onkeypress="handleJumpKeypress(event)">
+                        页
+                        <button onclick="jumpToPage()">跳转</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     
@@ -668,6 +858,12 @@
         const API_BASE = 'http://localhost:8089/api/admin';
         let currentTab = 'consumable';
         let editingId = null;
+
+        // 分页状态变量
+        let allData = [];           // 存储当前标签页的所有数据
+        let currentPage = 1;       // 当前页码
+        const pageSize = 10;       // 每页显示条数
+        let totalPages = 1;        // 总页数
 
         function checkAuth() {
             const isLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
@@ -929,6 +1125,8 @@
         // 切换标签
         function switchTab(tab) {
             currentTab = tab;
+            currentPage = 1;  // 切换标签时重置到第一页
+            allData = [];     // 清空数据
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             event.target.classList.add('active');
             document.getElementById('currentTitle').textContent = config[tab].title;
@@ -939,18 +1137,146 @@
         async function loadData() {
             const tbody = document.getElementById('tableBody');
             tbody.innerHTML = '<tr><td colspan="100%" class="loading">加载中</td></tr>';
-            
+
             try {
                 const response = await fetch(config[currentTab].api);
                 const data = await response.json();
-                renderTable(data);
+                allData = Array.isArray(data) ? data : [];  // 保存所有数据
+                currentPage = 1;  // 重置到第一页
+                renderTableWithPagination();  // 使用分页渲染
             } catch (error) {
                 console.error('加载数据失败:', error);
                 const tbody = document.getElementById('tableBody');
                 tbody.innerHTML = '<tr><td colspan="100%" class="no-data">加载数据失败，请检查后端服务是否启动</td></tr>';
+                hidePagination();
             }
         }
         
+        // 渲染表格（带分页）
+        function renderTableWithPagination() {
+            const totalItems = allData.length;
+            totalPages = Math.ceil(totalItems / pageSize);
+
+            if (totalItems === 0) {
+                renderTable([]);
+                hidePagination();
+                return;
+            }
+
+            // 计算当前页的数据
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, totalItems);
+            const currentPageData = allData.slice(startIndex, endIndex);
+
+            renderTable(currentPageData);
+            renderPagination(totalItems, startIndex, endIndex);
+        }
+
+        // 渲染分页控件
+        function renderPagination(totalItems, startIndex, endIndex) {
+            const paginationContainer = document.getElementById('paginationContainer');
+            const paginationInfo = document.getElementById('paginationInfo');
+            const pageNumbers = document.getElementById('pageNumbers');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            // 更新分页信息
+            paginationInfo.textContent = `显示 ${startIndex + 1}-${endIndex} 条，共 ${totalItems} 条记录`;
+
+            // 如果总记录数不超过每页显示数量，隐藏分页控件
+            if (totalItems <= pageSize) {
+                hidePagination();
+                return;
+            }
+
+            // 显示分页容器
+            paginationContainer.style.display = 'flex';
+
+            // 更新上一页/下一页按钮状态
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage === totalPages;
+
+            // 生成页码按钮
+            let pageHtml = '';
+            const maxVisiblePages = 7;  // 最大显示的页码数量
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+            if (endPage - startPage < maxVisiblePages - 1) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+
+            // 第一页按钮
+            if (startPage > 1) {
+                pageHtml += `<button class="page-number" onclick="goToPage(1)">1</button>`;
+                if (startPage > 2) {
+                    pageHtml += `<span style="padding: 0 8px; color: var(--text-secondary);">...</span>`;
+                }
+            }
+
+            // 页码按钮
+            for (let i = startPage; i <= endPage; i++) {
+                pageHtml += `<button class="page-number ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+
+            // 最后一页按钮
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    pageHtml += `<span style="padding: 0 8px; color: var(--text-secondary);">...</span>`;
+                }
+                pageHtml += `<button class="page-number" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+            }
+
+            pageNumbers.innerHTML = pageHtml;
+
+            // 更新跳转输入框的最大值
+            document.getElementById('jumpPageInput').max = totalPages;
+        }
+
+        // 隐藏分页控件
+        function hidePagination() {
+            document.getElementById('paginationContainer').style.display = 'none';
+        }
+
+        // 切换页面
+        function changePage(direction) {
+            if (direction === 'prev' && currentPage > 1) {
+                currentPage--;
+            } else if (direction === 'next' && currentPage < totalPages) {
+                currentPage++;
+            }
+            renderTableWithPagination();
+        }
+
+        // 跳转到指定页
+        function goToPage(page) {
+            if (page >= 1 && page <= totalPages && page !== currentPage) {
+                currentPage = page;
+                renderTableWithPagination();
+            }
+        }
+
+        // 跳转到指定页（通过输入框）
+        function jumpToPage() {
+            const input = document.getElementById('jumpPageInput');
+            const page = parseInt(input.value);
+            if (!isNaN(page) && page >= 1 && page <= totalPages) {
+                goToPage(page);
+                input.value = '';
+            } else {
+                alert(`请输入有效的页码（1-${totalPages}）`);
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        // 处理跳转输入框回车事件
+        function handleJumpKeypress(event) {
+            if (event.key === 'Enter') {
+                jumpToPage();
+            }
+        }
+
         // 渲染表格
         function renderTable(data) {
             const cfg = config[currentTab];
